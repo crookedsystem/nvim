@@ -48,6 +48,32 @@ local function goto_file_and_close()
   require("diffview.actions").goto_file_edit_close()
 end
 
+-- diffview의 X는 확인 없이 바로 파일을 되돌리므로, 되돌릴 대상을 보여 주고 Yes를 고른 경우에만 실행한다.
+-- 파일 히스토리 패널에는 다중 선택이 없어서 커서 위치의 파일만 대상으로 삼는다.
+local function confirm_restore_entry()
+  local view = require("diffview.lib").get_current_view()
+  if not view then
+    return
+  end
+
+  local selected_files = view.panel.get_selected_files and view.panel:get_selected_files() or {}
+  local restore_target
+  if #selected_files > 0 then
+    restore_target = ("선택한 파일 %d개"):format(#selected_files)
+  else
+    local entry_under_cursor = view:infer_cur_file(true)
+    if not entry_under_cursor then
+      return
+    end
+    restore_target = entry_under_cursor.path
+  end
+
+  local choice = vim.fn.confirm(("%s의 변경 사항을 되돌릴까요?"):format(restore_target), "&Yes\n&No", 2)
+  if choice == 1 then
+    require("diffview.actions").restore_entry()
+  end
+end
+
 -- File History는 처음 열 때 첫 변경 지점으로 이동하므로, 열기 전에 보던 파일과 화면 위치를 기억해 둔다.
 local pending_file_history_position
 
@@ -111,10 +137,12 @@ return {
           { "n", "q", "<cmd>DiffviewClose<cr>", { desc = "Close Diffview" } },
         },
         file_panel = {
+          { "n", "X", confirm_restore_entry, { desc = "Restore entry after confirmation" } },
           { "n", "gF", goto_file_and_close, { desc = "Open file and close Diffview" } },
           { "n", "q", "<cmd>DiffviewClose<cr>", { desc = "Close Diffview" } },
         },
         file_history_panel = {
+          { "n", "X", confirm_restore_entry, { desc = "Restore file after confirmation" } },
           { "n", "gF", goto_file_and_close, { desc = "Open file and close Diffview" } },
           { "n", "q", "<cmd>DiffviewClose<cr>", { desc = "Close Diffview" } },
         },
