@@ -193,7 +193,8 @@ Kotlin LSP는 프로젝트의 `org.gradle.java.home`, `.java-version`, `.sdkmanr
 | `-` | 파일 패널에서 선택 파일 Stage/Unstage |
 | `S` | 모든 파일 Stage |
 | `U` | 모든 Stage 해제 |
-| `X` | 선택 파일 변경 사항 되돌리기 (Restore entry) |
+| `X` | 선택 파일 변경 사항 되돌리기 (Restore entry, 실행 전 확인) |
+| `do` | 커서 위치의 hunk를 왼쪽 버전으로 되돌리기 (diff 창, 저장은 `:w`) |
 | `R` | 파일 패널 새로고침 |
 | `gf` | 원래 탭에서 현재 파일 열기 |
 | `gF` | 현재 파일을 일반 편집 탭에서 열면서 Diffview 닫기 |
@@ -212,6 +213,38 @@ Kotlin LSP는 프로젝트의 `org.gradle.java.home`, `.java-version`, `.sdkmanr
 삭제된 줄은 왼쪽 **INDEX** 창에서 선택한 뒤 `s`를 누릅니다. 실제 파일 내용은 유지하고 Git index에 선택한 변경만 반영합니다.
 
 Visual 모드의 `s`는 일반 편집 창에서는 Flash 점프지만, Diffview 코드 창에서는 선택 줄 stage로 덮어씁니다. 파일 패널의 NORMAL 모드에서 누르는 `s`는 파일 전체를 Stage/Unstage합니다.
+
+### 변경 사항 되돌리기 (Discard)
+
+Discard는 오른쪽 작업 파일을 왼쪽 버전으로 되돌리는 동작입니다. 왼쪽 버전은 Diffview를 연 방법에 따라 다릅니다.
+
+| 여는 방법 | 왼쪽 버전 | 되돌린 결과 |
+|-----------|-----------|-------------|
+| `<leader>gD` (`:DiffviewOpen`)의 Changes | INDEX | stage하지 않은 변경만 사라지고, stage한 변경은 남음 |
+| `<leader>gd` (`:DiffviewOpen HEAD -- %`) | HEAD | stage한 변경까지 사라짐 |
+
+**파일 단위: `X`**
+
+파일 패널에서 파일에 커서를 두고 `X`를 누릅니다. `w`로 여러 파일을 선택한 뒤 누르면 선택한 파일을 한 번에 되돌립니다. 디렉토리에서 누르면 그 안의 파일 전체가 대상입니다.
+
+원래 diffview의 `X`는 확인 없이 바로 실행됩니다. 이 설정은 `X`를 덮어써서 `"<대상>의 변경 사항을 되돌릴까요?"`를 먼저 묻습니다. `y`를 누르면 실행하고, `n`이나 `<Esc>`를 누르면 취소합니다. 파일 히스토리 패널의 `X`(커서 위치 커밋의 파일 상태로 되돌리기)도 똑같이 확인을 받습니다.
+
+되돌리면 `File restored from index. Undo with ...` 메시지가 나옵니다. 되돌리기 전 내용은 git에 백업되므로, 실수했으면 메시지의 Undo 명령으로 복구합니다. 메시지를 놓쳤으면 `:messages`나 `:DiffviewLog`에서 다시 봅니다. 추적되지 않는(untracked) 파일에 `X`를 쓰면 파일이 디스크에서 삭제됩니다.
+
+**hunk 단위: `do`**
+
+diff 창에서 `d`와 `o`를 이어서 누릅니다. `do`는 Vim 내장 diff 명령 "diff obtain"(`:diffget`)이며, 커서 위치의 hunk를 왼쪽 버전으로 가져옵니다.
+
+| 레이아웃 | 사용법 | 되돌리는 범위 |
+|----------|--------|---------------|
+| `diff1_inline` (기본 Unified) | `do` | 커서 위치의 hunk 전체 |
+| `diff1_inline` | `V`로 줄 선택 후 `do` | 선택 범위에 걸친 hunk 전체 (선택하지 않은 줄도 hunk에 속하면 함께 되돌아감) |
+| `diff2_horizontal` / `diff2_vertical` | 오른쪽 창에서 `do` | 커서 위치의 hunk 전체 |
+| `diff2_horizontal` / `diff2_vertical` | 오른쪽 창에서 `V`로 줄 선택 후 `:'<,'>diffget` | 선택한 줄만 |
+
+`do`는 버퍼만 바꾸고 저장하지 않으므로, 끝나면 `:w`로 저장해야 파일에 반영됩니다. Unified 화면의 `do`는 플러그인 키맵이라 `d`를 누른 뒤 `o`를 바로 이어 눌러야 합니다. 늦게 누르면 `d`가 일반 삭제로 처리됩니다. 좌우 비교의 `do`는 Vim 내장 명령이라 시간 제한이 없습니다.
+
+몇 줄만 골라 되돌리려면 `g<C-x>`로 좌우 비교로 바꾼 뒤 `:'<,'>diffget`을 씁니다. Diffview 밖의 일반 편집 창에서는 gitsigns의 `<leader>ghr`을 visual 모드로 쓰면 선택한 줄만 INDEX 기준으로 되돌립니다. 이 방법도 저장은 `:w`로 따로 해야 합니다.
 
 ### Merge/Rebase 충돌 해결 (3-way)
 
