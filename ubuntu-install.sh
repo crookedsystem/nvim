@@ -17,11 +17,9 @@ if ! command -v node &>/dev/null; then
   sudo apt-get install -y nodejs
 fi
 
-# Java 21+ (jdtls는 21 미만에서 기동 실패, kotlin_lsp도 21에서 동작)
-java_major="$(java -version 2>&1 | sed -n 's/.*version "\([0-9]\{1,\}\).*/\1/p' | head -1)"
-if [ -z "$java_major" ] || [ "$java_major" -lt 21 ]; then
-  sudo apt-get install -y openjdk-21-jdk
-fi
+# Java 21 + 25 (jdtls는 25 미만에서 번들을 로드하지 못해 exit code 13으로 종료하고,
+# kotlin_lsp는 21에서 동작하므로 두 버전을 함께 설치한다)
+sudo apt-get install -y openjdk-21-jdk openjdk-25-jdk
 
 # uv (Python 디버깅의 dap-python에서 사용)
 if ! command -v uv &>/dev/null; then

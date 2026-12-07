@@ -30,7 +30,7 @@ nvim           # 첫 실행 시 Lazy → Mason이 나머지 LSP 자동 설치
 |------|------|-------|--------|
 | ripgrep / fd | 검색 | brew | apt |
 | Node.js | basedpyright, vtsls, prismals 등 Mason LSP | brew | nodesource |
-| Java 21+ (JDK) | jdtls, kotlin_lsp | temurin@21 cask | openjdk-21-jdk |
+| Java 21 + 25 (JDK) | jdtls(25+), kotlin_lsp(21) | temurin@21, temurin@25 cask | openjdk-21-jdk, openjdk-25-jdk |
 | uv | Python 디버깅 (`dap-python`) | brew | astral.sh |
 | Python 3 + venv | Mason의 basedpyright 설치용 가상환경 | brew (Python 미설치 시) | python3-venv |
 
@@ -447,8 +447,8 @@ Basedpyright는 기본 타입 검사 모드가 `recommended`이며, 프로젝트
 **사용 플러그인**: [nvim-jdtls](https://github.com/mfussenegger/nvim-jdtls) (LazyVim `lang.java` extra)
 
 - **기본 설정**: LazyVim `lang.java` extra가 jdtls를 실행합니다. `lua/plugins/java.lua`의 nvim-java는 비활성화되어 있습니다.
-- **요구사항**: jdtls 실행에 Java 21 이상 필요
-- **JDK 선택** (`lua/plugins/jdtls.lua`): `JAVA_HOME`이 21 미만이면 설치된 JDK 중 21 이상에서 가장 낮은 버전으로 jdtls를 실행하고, 설치된 JDK를 모두 `java.configuration.runtimes`에 등록합니다.
+- **요구사항**: jdtls 실행에 Java 25 이상 필요 (1.63.0부터, 21로 실행하면 exit code 13으로 종료)
+- **JDK 선택** (`lua/plugins/jdtls.lua`): `JAVA_HOME`이 25 미만이면 설치된 JDK 중 25 이상에서 가장 낮은 버전으로 jdtls를 실행하고, 설치된 JDK를 모두 `java.configuration.runtimes`에 등록합니다.
 
 **주요 기능**:
 

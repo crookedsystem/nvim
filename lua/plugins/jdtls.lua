@@ -1,11 +1,11 @@
--- jdtls는 Java 21 이상에서만 기동한다. 그런데 셸의 JAVA_HOME은 프로젝트 사정에
--- 따라 더 낮은 버전(예: 17)을 가리키고 있을 수 있고, 그러면 jdtls가
--- "requires at least Java 21"로 즉시 죽는다.
+-- jdtls는 Java 25 이상에서만 기동한다(1.63.0부터 Eclipse 번들이 JavaSE-25를 요구).
+-- 그런데 셸의 JAVA_HOME이나 기본 java는 프로젝트 사정에 따라 더 낮은 버전(예: 21)을
+-- 가리키고 있을 수 있고, 그러면 jdtls가 번들을 로드하지 못해 exit code 13으로 죽는다.
 --
 -- LSP 서버가 도는 JVM과 프로젝트가 컴파일되는 JDK는 별개이므로, 전역
--- JAVA_HOME은 건드리지 않고 jdtls에만 21+ JDK를 지정한다.
+-- JAVA_HOME은 건드리지 않고 jdtls에만 25+ JDK를 지정한다.
 --
--- 고를 때는 21 이상 중 **가장 낮은** 버전을 쓴다. jdtls의 Gradle import가 이
+-- 고를 때는 25 이상 중 **가장 낮은** 버전을 쓴다. jdtls의 Gradle import가 이
 -- JVM에서 돌기 때문에, 최신 JDK를 고르면 프로젝트의 Gradle wrapper가 그 버전을
 -- 아직 지원하지 않아 import가 깨질 수 있다(예: Gradle 8.14 + Java 25).
 --
@@ -13,7 +13,7 @@
 -- 구버전을 타깃하는 프로젝트를 열어도 jdtls가 알아서 해당 JDK로 분석하므로,
 -- 프로젝트마다 JAVA_HOME이나 이 설정을 바꿔줄 필요가 없다.
 
-local MIN_MAJOR = 21
+local MIN_MAJOR = 25
 
 ---`java -version` 출력에서 major 버전을 뽑는다.
 ---@return integer|nil
@@ -62,7 +62,7 @@ local function installed_jdks()
   return found
 end
 
----JAVA_HOME이 이미 21+ 면 nil(=jdtls 기본 동작에 위임), 아니면 21+ 중 가장 낮은 java 경로.
+---JAVA_HOME이 이미 25+ 면 nil(=jdtls 기본 동작에 위임), 아니면 25+ 중 가장 낮은 java 경로.
 ---@return string|nil
 local function jdtls_java_executable(jdks)
   local home = vim.env.JAVA_HOME
