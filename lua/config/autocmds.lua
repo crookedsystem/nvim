@@ -93,6 +93,34 @@ vim.api.nvim_create_autocmd("LspAttach", {
   end,
 })
 
+-- Prisma 생성 타입은 1.5MB를 넘으면 bigfile로 분류되어 LSP가 붙지 않으므로, filetype은 그대로 두고 vtsls만 연결한다
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "bigfile",
+  callback = function(args)
+    local file_path = vim.api.nvim_buf_get_name(args.buf)
+    if not file_path:find("/node_modules/.prisma/", 1, true) then
+      return
+    end
+
+    -- 여러 프로젝트를 함께 열었을 때는 생성 파일이 속한 프로젝트의 vtsls를 우선한다
+    local vtsls_clients = vim.lsp.get_clients({ name = "vtsls" })
+    local project_client = vim.iter(vtsls_clients):find(function(client)
+      return client.root_dir and vim.fs.relpath(client.root_dir, file_path)
+    end)
+    local client = project_client or vtsls_clients[1]
+    if not client then
+      return
+    end
+
+    -- 바로 붙이면 Neovim이 filetype 불일치로 다시 떼어내므로 한 틱 늦춘다
+    vim.schedule(function()
+      if vim.api.nvim_buf_is_valid(args.buf) then
+        vim.lsp.buf_attach_client(args.buf, client.id)
+      end
+    end)
+  end,
+})
+
 -- 특정 파일타입만 autoformat 활성화
 vim.api.nvim_create_autocmd("FileType", {
   pattern = { "java", "javascript", "javascriptreact", "typescript", "typescriptreact", "kotlin", "yaml", "json" },

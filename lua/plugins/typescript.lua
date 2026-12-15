@@ -4,6 +4,10 @@ return {
     opts = {
       servers = {
         vtsls = {
+          -- bigfile로 열린 Prisma 생성 타입(lua/config/autocmds.lua)을 vtsls가 TypeScript로 인식하게 한다
+          get_language_id = function(_, filetype)
+            return filetype == "bigfile" and "typescript" or filetype
+          end,
           settings = {
             typescript = {
               preferences = {
