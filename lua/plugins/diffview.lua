@@ -148,6 +148,7 @@ return {
         },
       },
       view = {
+        inline = { fold_unchanged = true },
         default = {
           layout = "diff1_inline",
           winbar_info = true,
