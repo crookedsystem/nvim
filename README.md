@@ -202,6 +202,20 @@ Kotlin LSP는 프로젝트의 `org.gradle.java.home`, `.java-version`, `.sdkmanr
 | `g?` | 현재 화면(파일 패널/로그/diff)의 키맵 도움말 |
 | `q` | Diffview 닫기 |
 
+### 인라인 화면에서 코드 접기와 펼치기
+
+일반 diff와 파일 히스토리의 Unified 화면(`diff1_inline`)을 열면 변경된 줄과 앞뒤 문맥은 그대로 보이고, 변경 없이 길게 이어지는 구간은 자동으로 접힙니다. `lua/plugins/diffview.lua`에서 `view.inline.fold_unchanged = true`로 설정했습니다.
+
+Diffview 코드 창과 일반 편집 창에서 **노멀 모드**로 아래 키를 눌러 접힌 구간을 조작할 수 있습니다.
+
+| 키 | 동작 |
+|----|------|
+| `za` | 커서가 있는 구간을 펼치거나 다시 접기 |
+| `zo` | 커서가 있는 구간 펼치기 |
+| `zc` | 커서가 있는 구간 접기 |
+| `zR` | 현재 창의 모든 구간 펼치기 |
+| `zM` | 현재 창의 모든 구간 접기 |
+
 ### 선택한 줄만 Stage
 
 `Space g D` (`:DiffviewOpen`)로 열고 **Changes**의 파일을 선택합니다. 기본 화면인 Unified에서 `g<C-x>`를 한 번 눌러 좌우 비교로 전환합니다. 줄 단위 stage는 좌우·상하 비교에서 지원하며, Unified에서는 지원하지 않습니다.
