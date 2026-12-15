@@ -82,6 +82,7 @@ Kotlin LSP는 프로젝트의 `org.gradle.java.home`, `.java-version`, `.sdkmanr
 | **버퍼 이동**     | n    | `<S-hl>`       | 이전/다음 버퍼로 이동                          |
 | **윈도우 이동**   | n    | `<C-hjkl>`     | 윈도우 이동                                    |
 | **네비게이션**    | n    | `gd`           | 정의로 이동                                    |
+|                   | n    | `gI`           | 구현체로 이동                                  |
 |                   | n    | `<C-o>`        | 이전 포커스로 이동                             |
 |                   | n    | `gr`           | 참조로 이동(cmd + b / cmd + 마우스클릭에 해당) |
 |                   | n    | `gD`           | 선언으로 이동                                  |
@@ -455,6 +456,12 @@ Basedpyright는 기본 타입 검사 모드가 `recommended`이며, 프로젝트
 **추가 기능**:
 - `<leader>co`: Source Action (Organize Imports, Remove Unused 등)
 - `<leader>cR`: 파일 이름 변경 및 import 경로 자동 업데이트
+
+**Prisma 생성 타입 탐색**:
+
+- `node_modules/.prisma/client/index.d.ts`가 1.5MB를 넘으면 `bigfile`로 열려 Treesitter 강조가 꺼집니다. 이 파일에는 예외로 vtsls를 연결하므로 안에서도 `gd`로 타입 정의를 따라갈 수 있습니다.
+- 타입 정의로 갈 때는 `gd`를 씁니다. `gI`는 구현체를 찾는 키라서 구현체가 없는 타입에서는 결과가 나오지 않습니다.
+- TypeScript 소스를 먼저 열어 vtsls가 실행된 상태여야 합니다. 생성 파일만 바로 열면 연결되지 않습니다.
 
 ### Java
 
